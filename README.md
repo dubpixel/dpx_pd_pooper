@@ -103,7 +103,7 @@
   * board: 35.0 x 27.3 mm, 2 layer, 4x M3 holes
   * chip: CH224A, resistor-configured (no firmware, no I2C needed)
   * output: 5 V (no shunt) or 9 / 12 / 15 / 20 / 28 V by shunting one column of the VSEL header
-  * status: v0d8 (CH224A) sent to production 2026-11-18. untested until the boards arrive.
+  * status: v0d8 (CH224A) boards arrived and are being bench tested. They need R1 removed (see Known issues). 9 / 12 / 15 / 20 V work after that, 28 V does not yet.
   * the earlier CH224K board (v0d5, tag `ch224k`) is the tested baseline.
 
 </br>
@@ -164,33 +164,37 @@ iBOM PCB Rear (v0d5)
 ### Installation
 
 1. Hand-fit J2 (VOUT terminal block) and J3 (VSEL 2x5 header).
-2. Put one shunt on the column for the voltage you want.
-3. Plug in the charger, then measure the output at J2 before connecting a load.
+2. Remove R1 (v0d8 boards only, see Known issues).
+3. Put one shunt on the column for the voltage you want. The front silk labels are backwards on v0d8, so go by the resistor next to the column (table below).
+4. Plug in the charger, then measure the output at J2 before connecting a load.
 
 <!-- USAGE EXAMPLES -->
 ## Usage
 
-VSEL (J3) is a 2x5 header. Shunt ONE column. Left to right on the front silk:
+VSEL (J3) is a 2x5 header. Shunt ONE column. The front silk labels on v0d8 are reversed (they read 9 12 15 20 28). The real order, left to right on the front:
 
-| column | voltage | CFG1 resistor |
-|---|---|---|
-| none | 5 V | none |
-| 1 | 9 V | R7 6.8k |
-| 2 | 12 V | R8 24k |
-| 3 | 15 V | R9 56k |
-| 4 | 20 V | R10 120k |
-| 5 | 28 V | R11 210k |
+| real position (front, from the left) | voltage | CFG1 resistor | label printed on v0d8 |
+|---|---|---|---|
+| none | 5 V | none | |
+| 1st | 28 V | R11 210k | 9 |
+| 2nd | 20 V | R10 120k | 12 |
+| 3rd | 15 V | R9 56k | 15 |
+| 4th | 12 V | R8 24k | 20 |
+| 5th | 9 V | R7 6.8k | 28 |
 
 Unplug and replug USB-C after moving the shunt. The chip reads the resistor when it negotiates, not continuously.
 
 * PWR LED lights when VBUS is present.
 * VOUT (J2) is the negotiated voltage. The board does no regulation, so the load must accept the voltage you picked.
-* first power-up of the CH224A board: start on 15 V and check VHV, VBUS and CFG1 before trusting the other columns. R5 is deliberately 10k.
+* first power-up of the CH224A board: remove R1, start on 15 V (the middle column) and check VHV, VBUS and CFG1 before trusting the other columns. R5 is deliberately 10k.
 
 Full details are in the [manual page](https://dubpixel.github.io/dpx_pd_pooper/) (source in `docs/`).
 
 ### Known issues (v0d8)
 
+* **R1 must be removed.** R1 (100k from VHV to CFG1) is the pull-up for the chip's I/O level mode, but this board uses single resistor mode, whose reference circuit has no pull-up on CFG1 (datasheet 6.1.1 vs 6.1.2). With R1 fitted the board works at 5 V only and power cycles when any shunt is closed. Removing R1 fixed it on the bench (2026-12-26). Next spin: do not place it.
+* **front J3 silk is reversed.** Labels read 9 12 15 20 28 left to right, real order is 28 20 15 12 9. Only 15 V sits in the right place. The back text is right when read from the back.
+* **28 V does not work yet.** With R1 removed, 9, 12, 15 and 20 V negotiate. The 28 V column did not and the board ended up at 20 V. Cause not found. Charger EPR support is unconfirmed and 28 V at 5 A also needs an e-marked cable. The datasheet says requests above 20 V or 60 W with the simulated eMarker need a 1k resistor from CC2 to GND, not fitted on v0d8 and untested.
 * back silk text (VSEL instructions) runs past the board edge and overlaps some reference designators. Cosmetic.
 * the version stamp still reads v0d8 and does not distinguish the CH224A board from the planned next spin.
 * CH224A VBUS pin tolerance is contradictory in the WCH datasheet (3.8 V in section 7.1, 32 V in the abs-max table). The 10k at R5 is a first-power-up safety choice.
@@ -204,7 +208,10 @@ Full details are in the [manual page](https://dubpixel.github.io/dpx_pd_pooper/)
 
 - [x] v0d5: CH224K board with 3-position DIP switch (tag `ch224k`)
 - [x] v0d8: CH224A with VSEL jumper header, 9 / 12 / 15 / 20 / 28 V (sent to production 2026-11-18)
+- [x] first bench test of the CH224A board (2026-12-26): works at 5 / 9 / 12 / 15 / 20 V once R1 is removed
 - [ ] bench-test the CH224A board against the CH224K board, same charger
+- [ ] figure out 28 V (EPR charger, 5 A e-marked cable, CC2 1k)
+- [ ] next spin: do not place R1, correct the front J3 silk order
 - [ ] fix the back silk overflow and bump the version stamp
 - [ ] decide whether the CH224A goes into dpx_faders rev 0.8
 - [ ] LCSC part numbers for J2 and J3 so JLC can place them

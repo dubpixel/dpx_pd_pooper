@@ -94,33 +94,35 @@ video{width:100%;max-width:540px;display:block;margin:0 auto;border-radius:8px}
   <h2>pick a voltage</h2>
   <div class="volts" aria-label="VSEL columns">
     <div><b>none</b><small>5 V</small></div>
-    <div><b>1</b><small>9 V</small></div>
-    <div><b>2</b><small>12 V</small></div>
-    <div><b>3</b><small>15 V</small></div>
-    <div><b>4</b><small>20 V</small></div>
-    <div><b>5</b><small>28 V</small></div>
+    <div><b>R7</b><small>9 V</small></div>
+    <div><b>R8</b><small>12 V</small></div>
+    <div><b>R9</b><small>15 V</small></div>
+    <div><b>R10</b><small>20 V</small></div>
+    <div><b>R11</b><small>28 V</small></div>
   </div>
-  <p style="margin-top:1rem">shunt <strong>one</strong> column of J3. columns run left to right on the front silk (9 12 15 20 28). no shunt means 5 V.</p>
+  <p style="margin-top:1rem">shunt <strong>one</strong> column of J3. no shunt means 5 V. <strong>on v0d8 the front silk labels are backwards.</strong> going left to right on the front, the columns are really 28 / 20 / 15 / 12 / 9 V. identify a column by the resistor next to it (R7 to R11), not by the printed number.</p>
   <div class="table-wrap"><table>
-    <tr><th>column</th><th>voltage</th><th>resistor on cfg1</th></tr>
-    <tr><td>none</td><td>5 V</td><td>none</td></tr>
-    <tr><td>1</td><td>9 V</td><td>R7 6.8k</td></tr>
-    <tr><td>2</td><td>12 V</td><td>R8 24k</td></tr>
-    <tr><td>3</td><td>15 V</td><td>R9 56k</td></tr>
-    <tr><td>4</td><td>20 V</td><td>R10 120k</td></tr>
-    <tr><td>5</td><td>28 V</td><td>R11 210k</td></tr>
+    <tr><th>real position (front, from the left)</th><th>voltage</th><th>resistor on cfg1</th><th>printed label on v0d8</th></tr>
+    <tr><td>none</td><td>5 V</td><td>none</td><td></td></tr>
+    <tr><td>1st</td><td>28 V</td><td>R11 210k</td><td>9</td></tr>
+    <tr><td>2nd</td><td>20 V</td><td>R10 120k</td><td>12</td></tr>
+    <tr><td>3rd</td><td>15 V</td><td>R9 56k</td><td>15</td></tr>
+    <tr><td>4th</td><td>12 V</td><td>R8 24k</td><td>20</td></tr>
+    <tr><td>5th</td><td>9 V</td><td>R7 6.8k</td><td>28</td></tr>
   </table></div>
   <div class="callout">unplug and replug usb-c after moving the shunt. the chip reads the resistor when it negotiates, not continuously.</div>
-  <div class="callout warn">the board does not regulate. J2 gets whatever voltage you negotiated, so your load has to survive it. 28 V needs a charger that offers EPR (140 W class).</div>
+  <div class="callout warn">the board does not regulate. J2 gets whatever voltage you negotiated, so your load has to survive it. 28 V needs a charger that offers EPR (140 W class). 28 V is not working yet on v0d8, see known issues.</div>
+  <div class="callout warn">v0d8 boards need R1 removed before use. with R1 fitted the board only works at 5 V and resets as soon as a shunt is closed. see known issues.</div>
 </section>
 
 <section class="panel">
   <h2>first power-up</h2>
   <ol class="steps">
     <li class="step"><div>hand-fit J2 (terminal block) and J3 (header). JLC does not place them.</div></li>
-    <li class="step"><div>shunt the 15 V column. nothing connected to J2.</div></li>
+    <li class="step"><div>remove R1 (100k, next to R5 and R6). v0d8 only. leave it off.</div></li>
+    <li class="step"><div>shunt the 15 V column. it is the middle one, and the only column whose printed label is right. nothing connected to J2.</div></li>
     <li class="step"><div>plug in the charger. PWR should light. measure J2: about 15 V.</div></li>
-    <li class="step"><div>check VHV, VBUS and CFG1 on U1 while you are there. this is the first CH224A board, so confirm it behaves before you trust the other columns.</div></li>
+    <li class="step"><div>check VHV, VBUS and CFG1 on U1 while you are there. CFG1 should sit near 0 V with a shunt in.</div></li>
     <li class="step"><div>repeat for the other columns, replugging each time. compare against the older CH224K board on the same charger.</div></li>
   </ol>
 </section>
@@ -138,7 +140,7 @@ video{width:100%;max-width:540px;display:block;margin:0 auto;border-radius:8px}
       <tr><td>USB1</td><td>HRO TYPE-C-31-M-12 (C165948)</td></tr>
       <tr><td>R7 to R11</td><td>6.8k, 24k, 56k, 120k, 210k</td></tr>
       <tr><td>R4, R5</td><td>10k</td></tr>
-      <tr><td>R1</td><td>100k</td></tr>
+      <tr><td>R1</td><td>100k. remove on v0d8, see known issues.</td></tr>
       <tr><td>R6</td><td>0R</td></tr>
       <tr><td>C1</td><td>1 uF</td></tr>
       <tr><td>FB1</td><td>ferrite 0603 (C80165)</td></tr>
@@ -156,6 +158,9 @@ video{width:100%;max-width:540px;display:block;margin:0 auto;border-radius:8px}
     <tr><td>wrong voltage</td><td>the charger may not offer that voltage. check its label, and try a lower column.</td></tr>
     <tr><td>no output at all</td><td>check PWR led, then the cable. some usb-c cables are not PD capable.</td></tr>
     <tr><td>changed shunt, nothing changed</td><td>unplug and replug usb-c.</td></tr>
+    <tr><td>board resets or power cycles when a shunt is closed</td><td>R1 is still fitted. remove it (v0d8).</td></tr>
+    <tr><td>wrong voltage for the column</td><td>v0d8 front labels are backwards. go by the resistor ref next to the column.</td></tr>
+    <tr><td>28 V column gives 20 V</td><td>known on v0d8, not understood yet. needs an EPR charger and a 5 A e-marked cable at least.</td></tr>
   </table></div>
 </section>
 
@@ -165,7 +170,10 @@ video{width:100%;max-width:540px;display:block;margin:0 auto;border-radius:8px}
     <li>back silk instructions run past the board edge and overlap some reference designators. cosmetic.</li>
     <li>version stamp still reads v0d8, so it does not distinguish this CH224A board from the next spin.</li>
     <li>the WCH datasheet states the CH224A VBUS pin tolerance two ways (3.8 V vs 32 V). R5 is 10k for that reason.</li>
-    <li>untested: production boards ordered 2026-11-18.</li>
+    <li><strong>R1 must be removed.</strong> R1 (100k from VHV/VBUS to CFG1) is the pull-up for the chip's I/O level mode. this board uses single resistor mode, whose reference circuit has no pull-up on CFG1. with R1 fitted the board works at 5 V only, and closing any shunt makes it power cycle and never negotiate. removing R1 fixed it on the bench (2026-12-26). next spin: do not place R1.</li>
+    <li><strong>front J3 silk is reversed.</strong> the labels read 9 12 15 20 28 left to right, but the real order on the front is 28 20 15 12 9 (R11 at the left, R7 at the right). only 15 V is in the right place. the back-side text is correct when read from the back.</li>
+    <li><strong>28 V does not work.</strong> with R1 removed, 9, 12, 15 and 20 V negotiate. the 28 V column did not and the board ended up at 20 V. cause not found. the charger's EPR support is unconfirmed, and 28 V at 5 A also needs an e-marked cable. the datasheet says requests above 20 V or 60 W with the simulated eMarker need a 1k resistor from CC2 to GND (not fitted on v0d8, untested here).</li>
+    <li>status: production boards arrived 2026-12-26 and bench testing is in progress.</li>
   </ul>
 </section>
 

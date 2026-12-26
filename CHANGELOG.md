@@ -4,6 +4,12 @@ All notable changes to dpx_pd_pooper. Format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Known issues in v0d8-ch224a (found on the bench, 2026-12-26)
+- R1 (100k, VHV to CFG1) must be removed. With it fitted the board works at 5 V only and power cycles whenever a VSEL shunt is closed. Removing it fixes 9 / 12 / 15 / 20 V.
+- Front silkscreen labels for J3 are reversed. Real order left to right on the front: 28 / 20 / 15 / 12 / 9 V.
+- 28 V does not work: the board settled on 20 V. Cause not found (charger EPR support unconfirmed, 5 A e-marked cable needed, datasheet suggests a 1k from CC2 to GND for requests above 20 V, not fitted).
+- Next spin: do not place R1, fix the J3 silk order, decide on the CC2 1k.
+
 ### Added
 - GitHub Pages deploy (`.github/workflows/pages.yml`): manual at the site root, interactive BOM at `/ibom/`.
 - `hardware/production_files_RTG/v0d8-ch224a-silk2/`: regenerated fab files after a silkscreen-only tweak (top silk text moved, bottom QR box shifted 1.14 mm). Copper, mask, paste, drill, BOM and CPL are identical to `v0d8-ch224a`.
