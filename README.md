@@ -118,6 +118,8 @@ v0d8 (CH224A) front render
 
 ![FLIP v0d8](images/pdpooper_ch224a_flip.gif)
 
+**Heads up:** the voltage numbers printed on the front of v0d8 are backwards. Use the table in [Usage](#usage) instead.
+
 Previous revision, v0d5 (CH224K, 3-position DIP switch)
 ![FRONT v0d5][product-front]
 ![REAR v0d5][product-rear]
